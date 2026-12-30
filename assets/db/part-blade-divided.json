@@ -1,5 +1,17 @@
 {"CX": {
     "over": {
+        "I": {
+            "names": {"jap":"", "eng":""},
+            "stat": ["4-"],
+            "desc": "",
+            "attr": ["bal","right"]
+        },
+        "W": {
+            "names": {"jap": "ウエイト","eng": "Weight"},
+            "stat": ["9-",440],
+            "desc": "金屬based的設計，徹底提升陀螺重量及提高全能力。",
+            "attr": ["bal","right"]
+        },
         "T": {
             "names": {"jap": "タフ","eng": "Tough"},
             "stat": ["4+",440],
@@ -154,6 +166,12 @@
         }
     },
     "metal": {
+        "Hr": {
+            "names": {"jap":"ハリケーン", "eng":"Hurricane"},
+            "stat": ["24+"],
+            "desc": "",
+            "attr": ["bal","right"]
+        },
         "Tr": {
             "names": {"jap":"トレッド", "eng":"Tread", "chi":"戰紋 裂甲"},
             "stat": ["28=",498],
@@ -189,7 +207,13 @@
             "stat": ["30-",510],
             "desc": "高撞擊性能的重量級五枚刃，一併持有重心偏側的大型刃以提高重擊性能。",
             "attr": ["att","right"]
-        }
+        },
+        "Fc": {
+            "names": {"jap":"フォース", "eng":"Force", "chi":"戰壓 原力"},
+            "stat": ["28-",510],
+            "desc": "一併持有在三處巨大及凸出的攻擊刃與圓滑的三枚防禦刃。",
+            "attr": ["bal","right"]
+        }        
     },
     "main": {
         "Fr": {
@@ -293,6 +317,11 @@
         }
     },
     "chip":{
+        "Hw": {
+            "names": {"jap":"ホーク", "eng":"Hawk"},
+            "stat": ["2-"],
+            "attr": ["right"]
+        },
         "Kd": {
             "names": {"jap":"キッド", "eng":"Kid", "chi":"基德"},
             "stat": ["2-"],
@@ -321,7 +350,7 @@
         "Ev": {
             "names": {"jap":"エヴァ", "eng":"Eva", "chi":"新世紀福音戰士"},
             "stat": ["2-"],
-            "desc": "（共有三款）",
+            "desc": "（共有三款設計）",
             "attr": ["right"]
         },
         "Rg": {
@@ -342,7 +371,8 @@
         "Ph": {
             "names": {"jap":"フェニックス", "eng":"Phoenix", "chi":"鳳凰"},
             "stat": ["2-"],
-            "attr": ["right"]
+            "attr": ["right"],
+            "desc": "（共有兩款設計）"
         },
         "Em": {
             "names": {"jap":"エンペラー", "eng":"Emperor", "chi":"帝皇"},
@@ -435,22 +465,6 @@
             "names": {"jap":"ドレイク", "eng":"Drake", "chi":"魔龍 龍神"},
             "stat": ["2-"],
             "attr": ["right","bsb"]
-        }
-    },
-    "hasbro": {
-        "Hr": {
-            "names": {"jap":"ハリケーン", "eng":"Hurricane"},
-            "stat": ["24+"],
-            "desc": "(IS7-55T tent.)",
-            "attr": ["bal","right","expand"],
-            "from": "metal."
-        },
-        "I": {
-            "names": {"jap":"", "eng":""},
-            "stat": ["4-"],
-            "desc": "",
-            "attr": ["bal","right","expand"],
-            "from": "over."
         }
     }
 }}

@@ -1,28 +1,16 @@
 {
-    "JgSz": {
+    "JgCl": {
         "group": "hasbro",
         "names": {
-            "jap": "",
-            "eng": "JaguarSeize",
+            "jap": "ジャガークラッチ",
+            "eng": "JaguarClutch",
+            "hasbro": "Seize Jaguar",
             "chi": "",
             "aka": "美洲豹"
         },
-        "stat": ["39+"],
+        "stat": ["39+",500],
         "desc": "(HN tent.)",
         "attr": ["def","right","UX","fused"]
-    },
-    "CyEy": {
-        "group": "hasbro",
-        "names": {
-            "jap": "サイクロプスアイ",
-            "eng": "CyclopsEye",
-            "hasbro": "Glare Cyclops",
-            "chi": "",
-            "aka": "獨眼"
-        },
-        "stat": ["34+"],
-        "desc": "(7-55FB tent.)",
-        "attr": ["sta","right","BX","expand"]
     },
     "CrCl": {
         "group": "hasbro",
@@ -32,22 +20,10 @@
             "chi": "",
             "aka": "蟹"
         },
-        "stat": ["28-"],
+        "stat": ["28-",480],
         "desc": "(9-65S tent.)",
         "attr": ["sta","right","BX"],
         "from": "WyGl"
-    },
-    "HrSh": {
-        "group": "hasbro",
-        "names": {
-            "jap": "ホルスシャッター",
-            "eng": "HorusShatter",
-            "chi": "",
-            "aka": "荷魯斯 隼"
-        },
-        "stat": ["33="],
-        "desc": "(9-65GB tent.)",
-        "attr": ["sta","right","BX","expand"]
     },
     "BtGs": {
         "group": "hasbro",
@@ -57,7 +33,7 @@
             "chi": "",
             "aka": "蝙蝠"
         },
-        "stat": ["36+"],
+        "stat": ["36+",498],
         "desc": "(3-85GP tent.)",
         "attr": ["bal","right","BX"],
         "from": "WhWv"
@@ -70,7 +46,7 @@
             "chi": "",
             "aka": "護盾城牆"
         },
-        "stat": ["33-"],
+        "stat": ["33-",450],
         "desc": "(GB tent.)",
         "attr": ["def","right","UX","fused"]
     },
@@ -83,7 +59,7 @@
             "chi": "",
             "aka": "忍者飛鏢 手裡劍"
         },
-        "stat": ["37+"],
+        "stat": ["37+",490],
         "desc": "(LF tent.)",
         "attr": ["bal","right","fused","UX"]
     },
@@ -94,7 +70,7 @@
             "eng": "VikingHack",
             "chi": ""
         },
-        "stat": ["33-"],
+        "stat": ["33-",480],
         "desc": "(4-55O tent.)",
         "attr": ["bal","right","UX"],
         "from": "HlHm"
@@ -106,7 +82,7 @@
             "eng": "MedusaStun",
             "chi": ""
         },
-        "stat": ["28-"],
+        "stat": ["28-",484],
         "desc": "(9-60GB tent.)",
         "attr": ["def","right","UX"],
         "from": "ShSh"
@@ -118,9 +94,9 @@
             "eng": "KongYell",
             "chi": ""
         },
-        "stat": ["31+"],
+        "stat": ["31+",480],
         "desc": "(3-60GB tent.)",
-        "attr": ["def","right","BX"],
+        "attr": ["sta","right","BX"],
         "from": "WyGl"
     },
     "DRS": {
@@ -351,7 +327,7 @@
             "eng": "Mister Fantastic",
             "chi": ""
         },
-        "stat": [""],"desc":"9-65A",
+        "stat": ["34="],"desc":"9-65A",
         "attr": ["def","right","BX","marvel"],
         "from": "SpCw"
     },
@@ -362,7 +338,7 @@
             "eng": "Doctor Doom",
             "chi": ""
         },
-        "stat": [""],"desc":"0-80LO",
+        "stat": ["32+"],"desc":"0-80LO",
         "attr": ["def","right","BX","marvel"],
         "from": "KnSh"
     },

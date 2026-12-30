@@ -1,13 +1,48 @@
 {
+    "CyEy": {
+        "group": "BX",
+        "names": {
+            "jap": "サイクロプスアイ",
+            "eng": "CyclopsEye",
+            "hasbro": "Glare Cyclops",
+            "chi": "獨眼魔瞳 巨人邪眼"
+        },
+        "stat": ["34+",490],
+        "desc": "金屬連接至中央能提高剛性；重量集中在外側兩點以提高離心力的橢圓設計。",
+        "attr": ["sta","right","expand"]
+    },
+    "HrSh": {
+        "group": "BX",
+        "names": {
+            "jap": "ホルスシャッター",
+            "eng": "HorusShatter",
+            "chi": "神隼破滅 荷魯斯/碎擊"
+        },
+        "stat": ["33-",484],
+        "desc": "金屬連接至中央能提高剛性；傘形狀的大型三枚刃擁有優良卸走的性能及離心力。",
+        "attr": ["sta","right","expand"]
+    },
+    "VnLc": {
+        "group": "UX",
+        "names": {
+            "jap": "バニッシュルシファー",
+            "eng": "Vanish\\Lucifer",
+            "hasbro": "Vanish Lucius",
+            "chi": "滅絕\\魔神 幻滅\\路西法"
+        },
+        "stat": ["45+","493<>501"],
+        "desc": "搭載的機關在發射時以離心力使屏障發動，X Dash時令屏障強度再強化；特化於防禦性能。",
+        "attr": ["def","right","fused","bbb"]
+    },
     "LsDg": {
         "group": "BX",
         "names": {
             "jap": "ラスタードラグーン",
             "eng": "Luster\\Dragoon",
-            "chi": ""
+            "chi": "輝耀\\青龍 輝耀\\龍騎士"
         },
-        "stat": ["43="],
-        "desc": "金屬連接至中央能提高剛性；有擅長由低位置攻擊的偏重心兩枚刃剷起對手並強烈地撞飛的重量級左迴轉Blade。",
+        "stat": ["43=",496],
+        "desc": "金屬連接至中央能提高剛性；配備擅長由低位置攻擊的偏重心兩枚刃以剷起對手並強烈地撞飛的重量級左迴轉Blade。",
         "attr": ["att","left","expand","bsb","mfb","bbb"]
     },
     "SgSp": {
@@ -16,10 +51,10 @@
             "jap": "ジークスペリオン",
             "eng": "Sieg\\Superion",
             "hasbro": "Suppress Superion",
-            "chi": ""
+            "chi": "凱旋\\超神 凱旋\\極神"
         },
-        "stat": ["40="],
-        "desc": "",
+        "stat": ["40=",494],
+        "desc": "金屬連接至中央能提高剛性；一併持有上段大型Upper刃的攻擊性能與下段Counter刃的防禦性能。",
         "attr": ["bal","right","expand","bbb"]
     },
     "HlNt": {
@@ -32,7 +67,7 @@
         },
         "stat": ["42+",498],
         "desc": "利用可切替Blade高度的機關，能分別使用強撞擊攻擊刃及化解刃，特化於向各種高度對手的對應力。",
-        "attr": ["bal","right","UX","fused"]
+        "attr": ["bal","right","fused"]
     },
     "HvRn": {
         "group": "BX",
@@ -58,7 +93,7 @@
         "desc": "內藏彈簧的可動刃攻擊時回彈，以反發力特化於強烈的撞擊性能。",
         "attr": ["att","right","fused","bbb"]
     },
-   "DrSt": {
+    "DrSt": {
         "group": "BX",
         "names": {
             "jap": "ドランストライク",
@@ -69,17 +104,15 @@
         "desc": "金屬連接至中央能提高剛性；重量級的六枚刃作強烈連打攻擊。",
         "attr": ["att","right","expand"]
     },
-    "BsBr": {
+    "BsVl": {
         "group": "UX",
         "names": {
             "jap": "バイソンバロー",
-            "eng": "BisonBurrow",
-            "hasbro": "Valor Bison",
-            "chi": "",
-            "aka": "野牛"
+            "eng": "BisonValor",
+            "chi": "野牛勇猛 野牛豪勇"
         },
-        "stat": ["41="],
-        "desc": "",
+        "stat": ["41=",500],
+        "desc": "外側三處搭載滾輪，特化於卸開對手攻擊。",
         "attr": ["sta","right","fused"]
     },
    "BlGr": {
@@ -100,7 +133,7 @@
             "jap": "オロチクラスタ",
             "eng": "OrochiCluster",
             "hasbro": "Coil Orochi",
-            "aka": "大蛇"
+            "chi": "大蛇匯集"
         },
         "stat": ["36+",492],
         "desc": "在兩處大幅度凸出的六枚刃特化於以連打及強擊把對手撞飛。",
@@ -518,6 +551,9 @@
         "desc": "四枚Smash刃擅於令對手姿勢崩倒。",
         "attr": ["bal","right"]
     },
+    "HlSc2": {
+        "stat": ["36=",480]
+    },
     "WzAr": {
         "group": "BX",
         "names": {
@@ -530,7 +566,7 @@
         "attr": ["sta","right"]
     },
     "WzAr2": {
-        "stat": ["36="]
+        "stat": ["36+",480]
     },
     "KnSh": {
         "group": "BX",
@@ -545,7 +581,7 @@
         "attr": ["def","right"]
     },
     "KnSh2": {
-        "stat": [""]
+        "stat": ["36+",480]
     },
     "KnLn": {
         "group": "BX",
@@ -619,7 +655,7 @@
         "names": {
             "jap": "シノビナイフ",
             "eng": "ShinobiKnife",
-            "chi": "忍者刺刀"
+            "chi": "忍者匕首 忍者刺刀"
         },
         "stat": ["31=",450],
         "desc": "小徑及高剛性内重心構造，容易抵禦對手衝擊。",
@@ -631,8 +667,7 @@
         "names": {
             "jap": "サムライスチール",
             "eng": "SamuraiSteel",
-            "chi": "",
-            "aka": "武士鋼鐵"
+            "chi": "武士鋼鐵"
         },
         "stat": ["32-",490],
         "desc": "持有兩種不同性能的刃，可用發射方法分別使用攻擊及防禦。",
@@ -683,8 +718,7 @@
             "jap": "クロコクランチ",
             "eng": "CrocoCrunch",
             "hasbro": "Bite Croc",
-            "chi": "",
-            "aka": "鱷魚"
+            "chi": "鱷魚粉碎"
         },
         "stat": ["34-",490],
         "desc": "擅於從低位置Upper攻擊。",
@@ -712,8 +746,7 @@
             "hasbro": "Ridge Triceratops",
             "aka": "三角龍 莫薩龍 滄龍"
         },
-        "stat": ["30-"],
-        "desc": "",
+        "stat": ["30-",478],
         "attr": ["def","right"],
         "from": "SpCw"
     },
