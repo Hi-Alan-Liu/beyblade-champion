@@ -7,6 +7,11 @@
  *   軸心 assets/img/bit/{key}.png
  *   CX 子部件 assets/img/blade/CX/{component}/{key}.png   (component: chip/main/assist/metal/over)
  *
+ * 每筆條目有兩個圖片欄位：
+ *   img   原圖（assets/img/**.png）— 卡片預覽與匯出用，畫質優先。
+ *   thumb 縮圖（assets/thumb/**.webp，約 160px）— 圖庫格子用，流量優先；
+ *         由 build-thumbs.js 產生，缺檔時自動退回 img。
+ *
  * 本模組純資料查詢、無 UI。供選圖庫 Modal（第 3 步）與卡片渲染使用。
  */
 (function (global) {
@@ -14,8 +19,11 @@
 
   const RAW = global.BEY_DB_BUNDLE || null;
   const IMG_BASE = "assets/img";
+  const THUMB_BASE = "assets/thumb";
   // 實際存在的圖片集合（相對 img 的 posix 路徑），用來濾掉沒圖檔的 DB 條目
   const IMG_SET = new Set((RAW && RAW.__images) || []);
+  // 縮圖集合（相對 thumb 的 posix 路徑，副檔名為 .webp），由 build-thumbs.js 產生
+  const THUMB_SET = new Set((RAW && RAW.__thumbs) || []);
   function imgExists(relFromImgBase) {
     return IMG_SET.size === 0 || IMG_SET.has(relFromImgBase); // 無清單時不過濾（保險）
   }
@@ -68,6 +76,12 @@
   function cxImgPath(component, key) {
     return `${IMG_BASE}/blade/CX/${component}/${key}.png`;
   }
+  // 縮圖路徑（圖庫格子用，約 160px WebP；卡片預覽/匯出仍用原圖）。
+  // 還沒產生縮圖的零件自動退回原圖，功能不會壞，只是那幾張比較肥。
+  function thumbPath(relFromImgBase) {
+    const rel = relFromImgBase.replace(/\.png$/i, ".webp");
+    return THUMB_SET.has(rel) ? `${THUMB_BASE}/${rel}` : `${IMG_BASE}/${relFromImgBase}`;
+  }
 
   // ---- 一筆標準化條目 ----
   function makeEntry(partType, key, raw) {
@@ -83,6 +97,7 @@
       attr: (raw && raw.attr) || [],
       fused: !!(raw && raw.attr && raw.attr.includes("fused")),
       img: imgPath(partType, key),
+      thumb: thumbPath(`${partType}/${key}.png`),
     };
   }
 
@@ -167,6 +182,7 @@
           desc: (raw && raw.desc) || "",
           attr: (raw && raw.attr) || [],
           img: cxImgPath(component, key),
+          thumb: thumbPath(`blade/CX/${component}/${key}.png`),
         };
       });
     },

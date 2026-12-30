@@ -262,6 +262,11 @@ details.group > summary ~ *:last-child { margin-bottom: 14px; }
 .gitem:hover { border-color: var(--accent); transform: translateY(-2px); }
 .gitem.fused { border-color: rgba(255,170,0,.45); }
 .gitem img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+/* 還沒捲到、尚未指定 src 的縮圖：留出同樣大小的淡色佔位，避免破圖 icon 與版面跳動 */
+.gitem img[data-src], .cx-opt img[data-src] {
+  background: rgba(255,255,255,.04); border-radius: 6px;
+  color: transparent;   /* 蓋掉 alt 文字 */
+}
 .gitem-name { font-size: 12px; color: var(--text); text-align: center; line-height: 1.2; word-break: break-all; }
 .gitem-key { font-size: 11px; color: var(--muted); }
 /* footer 內：上傳鈕(含隱藏 file input)置中、右側按鈕群 */

@@ -17,6 +17,7 @@ const path = require("path");
 
 const DB_DIR = path.join(__dirname, "assets", "db");
 const IMG_DIR = path.join(__dirname, "assets", "img");
+const THUMB_DIR = path.join(__dirname, "assets", "thumb");
 const OUT = path.join(__dirname, "assets", "db.bundle.js");
 
 // 走訪 assets/img，回傳所有圖片的相對 posix 路徑（例 "bit/A.png"、"blade/CX/chip/Dr.png"）
@@ -26,7 +27,7 @@ function walkImages(dir, base, acc) {
   for (const name of fs.readdirSync(dir)) {
     const full = path.join(dir, name);
     if (fs.statSync(full).isDirectory()) walkImages(full, base, acc);
-    else if (/\.(png|jpg|jpeg|svg)$/i.test(name)) acc.push(path.relative(base, full).split(path.sep).join("/"));
+    else if (/\.(png|jpg|jpeg|svg|webp)$/i.test(name)) acc.push(path.relative(base, full).split(path.sep).join("/"));
   }
   return acc;
 }
@@ -50,14 +51,18 @@ function build() {
   }
   // 圖片清單（讓 BeyDB 過濾掉「DB 有資料但沒圖檔」的條目，避免 404 與壞圖）
   bundle.__images = walkImages(IMG_DIR);
+  // 縮圖清單（assets/thumb，由 build-thumbs.js 產生）：圖庫格子優先用它，省 80% 流量。
+  // 沒跑過 build-thumbs.js 也沒關係，清單會是空的，db.js 自動退回原圖。
+  bundle.__thumbs = walkImages(THUMB_DIR);
 
   const header =
     "/* 自動產生，請勿手改。來源：assets/db/*.json + assets/img。重新產生：node build-db-bundle.js */\n";
   const body = "window.BEY_DB_BUNDLE = " + JSON.stringify(bundle) + ";\n";
   fs.writeFileSync(OUT, header + body, "utf8");
   const kb = (Buffer.byteLength(body, "utf8") / 1024).toFixed(1);
-  console.log(`已產生 ${path.relative(__dirname, OUT)}（${files.length} 個 JSON，${bundle.__images.length} 張圖，${kb} KB）`);
-  console.log("包含：" + Object.keys(bundle).filter((k) => k !== "__images").join(", "));
+  console.log(`已產生 ${path.relative(__dirname, OUT)}（${files.length} 個 JSON，${bundle.__images.length} 張圖、${bundle.__thumbs.length} 張縮圖，${kb} KB）`);
+  if (!bundle.__thumbs.length) console.log("⚠ 沒有縮圖：圖庫會直接載原圖（較慢）。先跑 node build-thumbs.js");
+  console.log("包含：" + Object.keys(bundle).filter((k) => !k.startsWith("__")).join(", "));
 }
 
 build();

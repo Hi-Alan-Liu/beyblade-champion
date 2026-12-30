@@ -337,7 +337,8 @@
   <script src="assets/db.bundle.js"></script>
   <script src="db.js"></script>
   <!-- EmailJS：聯絡表單寄信（需網路；離線時表單會提示無法送出） -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <!-- defer：聯絡表單才用得到，不該擋住 app.js 與圖庫圖片（jsdelivr 在台灣時快時慢） -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

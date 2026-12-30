@@ -1,0 +1,15 @@
+{
+  "name": "beyblade-champion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "陀螺配置卡片產生器（純前端）。本檔只為建置工具存在：執行期不需要任何套件，index.html 直接開就能用。",
+  "scripts": {
+    "build": "node build-thumbs.js && node build-db-bundle.js",
+    "thumbs": "node build-thumbs.js",
+    "bundle": "node build-db-bundle.js",
+    "serve": "node serve.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
+  }
+}

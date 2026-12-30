@@ -15,7 +15,7 @@ desktop.ini
 tmp/
 temp/
 
-# 相依套件（本專案無建置，但保留以防未來加入）
+# 相依套件（只有建置工具 build-thumbs.js 用得到 sharp；執行期零相依）
 node_modules/
 
 # 工具產生物（Claude Code / gstack browse 的暫存與日誌，非專案內容）
@@ -31,6 +31,10 @@ node_modules/
 # 圖庫（從 x 專案搬移）為離線選圖必要內容，務必入庫（覆蓋上面的 *.png 忽略）
 !assets/img/
 !assets/img/**
+
+# 圖庫縮圖（build-thumbs.js 產生的 WebP）：圖庫格子靠它省 80% 流量，務必入庫
+!assets/thumb/
+!assets/thumb/**
 
 # 品牌資產（網站 LOGO / favicon）為必要內容，務必入庫（覆蓋上面的 *.png 忽略）
 !assets/brand/

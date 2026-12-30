@@ -246,6 +246,31 @@ function advanceOrCloseGallery(bey, part) {
   else closeGallery();
 }
 
+// 圖庫縮圖延遲載入。
+// 原本用原生 loading="lazy"，但 Modal 一打開整個格線就排版完成，Chrome 的預載範圍
+// 會把整頁的圖一次吃掉（實測不捲動也 71 張全載）。改用 IntersectionObserver 自己控：
+// 只有捲到附近（300px 內）才把 data-src 放進 src，真正做到要看才載。
+const lazyImgObserver = window.IntersectionObserver
+  ? new IntersectionObserver((entries, obs) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const img = en.target;
+        obs.unobserve(img);
+        const src = img.getAttribute("data-src");
+        if (src) { img.src = src; img.removeAttribute("data-src"); }
+      });
+    }, { rootMargin: "300px" })
+  : null;
+
+function lazyLoadImages(root) {
+  const imgs = root.querySelectorAll("img[data-src]");
+  if (!lazyImgObserver) {   // 沒有 IntersectionObserver 的舊瀏覽器：直接全載（行為同以前）
+    imgs.forEach((img) => { img.src = img.getAttribute("data-src"); img.removeAttribute("data-src"); });
+    return;
+  }
+  imgs.forEach((img) => lazyImgObserver.observe(img));
+}
+
 function renderGalleryGrid() {
   const grid = $("galGrid");
   grid.classList.remove("cx-mode");
@@ -273,12 +298,13 @@ function renderGalleryGrid() {
     items
       .map(
         (e) => `<button type="button" class="gitem${e.fused ? " fused" : ""}" data-key="${e.key}" title="${(e.desc || "").replace(/"/g, "&quot;")}">
-          <img src="${e.img}" loading="lazy" alt="${e.name}" />
+          <img data-src="${e.thumb || e.img}" width="160" height="160" decoding="async" alt="${e.name}" />
           <span class="gitem-name">${e.name}</span>
           <span class="gitem-key">${e.key}${e.fused ? " · 合體" : ""}</span>
         </button>`
       )
       .join("") || `<p class="modal-empty">查無結果</p>`;
+  lazyLoadImages(grid);
   grid.querySelectorAll(".gitem").forEach((b) =>
     b.addEventListener("click", () => pickGalleryEntry(BeyDB.get(galTarget.part, b.dataset.key)))
   );
@@ -335,7 +361,7 @@ function renderCxBuilder() {
             ${opts
               .map(
                 (o) => `<button type="button" class="cx-opt ${picked && picked.key === o.key ? "active" : ""}" data-comp="${c}" data-key="${o.key}">
-                <img src="${o.img}" loading="lazy" alt="${o.name}" />
+                <img data-src="${o.thumb || o.img}" width="160" height="160" decoding="async" alt="${o.name}" />
                 <span>${o.name}</span>
               </button>`
               )
@@ -345,6 +371,7 @@ function renderCxBuilder() {
       })
       .join("")}
   `;
+  lazyLoadImages(grid);
   grid.querySelectorAll(".cx-mode-btn").forEach((b) =>
     b.addEventListener("click", () => { cxDraft.mode = Number(b.dataset.mode); renderCxBuilder(); })
   );
@@ -1459,20 +1486,99 @@ function fitStage() {
 }
 
 // ===== 下載 JPG =====
-// 匯出耗時大宗是「把 CJK 網頁字型(Noto/思源/楷體…)嵌成 base64」＋「重抓所有圖片」。
-// 字型不會在執行期改變 → 只算一次並快取，之後每次匯出直接沿用，省下最貴的一步。
-let _fontEmbedCSS = null;   // string=已快取；null=尚未算/算失敗（失敗則讓 toJpeg 自行內嵌，慢但正確）
-let lastExportMs = 0;       // 上次匯出實測耗時，用來校準進度條速度（代表處理速度）
-async function fontEmbedCSSCached() {
-  if (typeof _fontEmbedCSS === "string") return _fontEmbedCSS;
-  try { _fontEmbedCSS = await window.htmlToImage.getFontEmbedCSS(card); }
-  catch (e) { _fontEmbedCSS = null; }
-  return _fontEmbedCSS;
+// 匯出需要把網頁字型嵌成 base64（SVG foreignObject 內無法再去抓外部 url）。
+//
+// ⚠ 千萬不要用 htmlToImage.getFontEmbedCSS()：它會掃過頁面所有 CSS 的 @font-face
+// 並「逐一下載全部字型檔」。我們的 Google Fonts 連結含三個 CJK 字族，Google 會把
+// 它們切成數百個 unicode-range 子集 → 實測 881 個 woff2 / 傳輸 17 MB（解壓 36 MB），
+// 把頻寬與連線池全部吃掉，連帶讓圖庫縮圖要等到字型下載完才載得動（實測開圖庫 15 秒
+// 只載到 13 張圖）。這是「載圖很久」的主因。
+//
+// 改法：只要卡片上「真的用到的字」。Google Fonts css2 支援 text= 參數做動態子集，
+// 同一組字族＋字重＋字元只需一個請求、實測約 20 KB（vs 36 MB），且 gstatic 回
+// access-control-allow-origin:* 可直接 fetch 轉 base64。
+const GF_FAMILIES = {
+  // 家族名 → index.html 的 Google Fonts 連結實際提供的字重（必須相符，否則 css2 回 400）
+  "Anton": [400],
+  "LXGW WenKai TC": [400, 700],
+  "Noto Sans TC": [400, 500, 700, 900],
+  "Noto Serif TC": [700, 900],
+};
+const _fontEmbedCache = new Map();   // css2 請求網址 → 已內嵌好的 CSS 字串
+let lastExportMs = 0;                // 上次匯出實測耗時，用來校準進度條速度（代表處理速度）
+
+// 掃過卡片 DOM，收集「哪個 Google 字族、哪個字重、用到哪些字」
+function collectUsedFonts(root) {
+  const used = new Map();   // family → { weights:Set<number>, chars:Set<string> }
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const text = n.nodeValue || "";
+    if (!text.trim()) continue;
+    const el = n.parentElement;
+    if (!el) continue;
+    const cs = getComputedStyle(el);
+    // 第一個命中 GF_FAMILIES 的家族就是實際會被用到的那個（後面的是系統備援）
+    const fam = cs.fontFamily.split(",")
+      .map((s) => s.trim().replace(/^["']|["']$/g, ""))
+      .find((s) => GF_FAMILIES[s]);
+    if (!fam) continue;
+    // 字重取最接近的可用值（css2 對不存在的字重會回 400 Bad Request）
+    const want = parseInt(cs.fontWeight, 10) || 400;
+    const avail = GF_FAMILIES[fam];
+    const weight = avail.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
+    const rec = used.get(fam) || { weights: new Set(), chars: new Set() };
+    rec.weights.add(weight);
+    for (const ch of text) if (ch.trim()) rec.chars.add(ch);
+    used.set(fam, rec);
+  }
+  return used;
 }
-// 載入後閒置時先暖機把字型 CSS 算好，讓「第一次匯出」也快
+
+// 產生只含「卡片用到的字」的 @font-face CSS（base64 內嵌）。
+// 回傳 "" 代表不需要（卡片沒用到網頁字型）；回傳 null 代表失敗（離線等）。
+async function buildFontEmbedCSS(root) {
+  const used = collectUsedFonts(root);
+  if (!used.size) return "";
+  // 所有家族共用同一組字元聯集 → 一次請求就拿到全部 @font-face（卡片字數少，額外成本可忽略）
+  const chars = new Set();
+  used.forEach((r) => r.chars.forEach((c) => chars.add(c)));
+  const families = [...used.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([fam, r]) => `family=${fam.replace(/ /g, "+")}:wght@${[...r.weights].sort((x, y) => x - y).join(";")}`)
+    .join("&");
+  const text = [...chars].sort().join("");
+  const url = `https://fonts.googleapis.com/css2?${families}&text=${encodeURIComponent(text)}`;
+  if (_fontEmbedCache.has(url)) return _fontEmbedCache.get(url);
+  try {
+    const css = await (await fetch(url)).text();
+    // 把每條 src: url(...) 換成 base64；unicode-range 一併去掉（子集已經只有需要的字）
+    const srcs = [...new Set([...css.matchAll(/url\((https:\/\/[^)]+)\)/g)].map((m) => m[1]))];
+    const b64 = new Map();
+    await Promise.all(srcs.map(async (u) => {
+      const buf = await (await fetch(u)).arrayBuffer();
+      let bin = "";
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      b64.set(u, `data:font/woff2;base64,${btoa(bin)}`);
+    }));
+    const out = css
+      .replace(/url\((https:\/\/[^)]+)\)/g, (m, u) => (b64.has(u) ? `url(${b64.get(u)})` : m))
+      .replace(/\s*unicode-range:[^;]+;/g, "");
+    _fontEmbedCache.set(url, out);
+    return out;
+  } catch (e) {
+    console.warn("字型子集下載失敗（匯出將用系統備援字型）：", e.message);
+    return null;
+  }
+}
+
+// 載入後閒置時先把目前卡片的字型子集抓好，讓「第一次匯出」也快（只有幾十 KB，不佔頻寬）
 function warmExport() {
   const ric = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
-  ric(() => { if (window.htmlToImage && document.fonts && document.fonts.ready) document.fonts.ready.then(() => fontEmbedCSSCached()).catch(() => {}); });
+  ric(() => {
+    if (!document.fonts || !document.fonts.ready) return;
+    document.fonts.ready.then(() => buildFontEmbedCSS(card)).catch(() => {});
+  });
 }
 
 async function exportCurrentDataURL(onProgress) {
@@ -1480,7 +1586,7 @@ async function exportCurrentDataURL(onProgress) {
   // 先等字型下載完再擷取：避免剛載入就按匯出，抓到還沒替換的備援字型
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
   onProgress && onProgress(0.12);
-  const fontEmbedCSS = await fontEmbedCSSCached();     // 快取命中→瞬間；未命中→算一次
+  const fontEmbedCSS = await buildFontEmbedCSS(card);  // 快取命中→瞬間；未命中→一次請求約 20 KB
   onProgress && onProgress(0.25);
   // 卡片是滿版不透明漸層 → 用高品質 JPEG，檔案約為 PNG 的 1/20（5MB→~270KB），畫質肉眼無差
   const opts = {
@@ -1501,7 +1607,9 @@ async function exportCurrentDataURL(onProgress) {
       return true;
     },
   };
-  if (fontEmbedCSS != null) opts.fontEmbedCSS = fontEmbedCSS;   // null→交給 toJpeg 自行內嵌（保正確字型）
+  // 一定要給 fontEmbedCSS（即使是空字串）：沒給的話 toJpeg 會自己呼叫 getFontEmbedCSS，
+  // 又回去下載整包 Google Fonts（881 檔 / 36 MB）。失敗時寧可退回系統字型，也不能再走那條路。
+  opts.fontEmbedCSS = fontEmbedCSS || "";
   return window.htmlToImage.toJpeg(card, opts);
 }
 

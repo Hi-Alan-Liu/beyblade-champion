@@ -23,6 +23,8 @@ const MIME = {
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".svg": "image/svg+xml",
@@ -39,11 +41,27 @@ const server = http.createServer((req, res) => {
   if (!filePath.startsWith(ROOT)) {
     res.writeHead(403); res.end("Forbidden"); return;
   }
-  fs.readFile(filePath, (err, data) => {
-    if (err) { res.writeHead(404); res.end("Not found: " + urlPath); return; }
+  fs.stat(filePath, (statErr, st) => {
+    if (statErr || !st.isFile()) { res.writeHead(404); res.end("Not found: " + urlPath); return; }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
-    res.end(data);
+    // 快取標頭：原本什麼都沒送，瀏覽器每按一次 F5 就把圖庫 200 多張圖全部重抓
+    // （實測 71 張 → 71 次請求，零快取命中）。零件圖是不可變資產，給長效快取；
+    // 程式碼/樣式/資料則用 Last-Modified 做條件請求，改檔後立刻生效、沒改就回 304。
+    const immutable = /^\/assets\/(img|thumb|brand)\//.test(urlPath.replace(/\\/g, "/"));
+    const lastMod = st.mtime.toUTCString();
+    const headers = {
+      "Content-Type": MIME[ext] || "application/octet-stream",
+      "Content-Length": st.size,
+      "Last-Modified": lastMod,
+      "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "no-cache",
+    };
+    // 條件請求：檔案沒變就回 304，省掉整個檔案的傳輸
+    if (req.headers["if-modified-since"] === lastMod) { res.writeHead(304, headers); res.end(); return; }
+    fs.readFile(filePath, (err, data) => {
+      if (err) { res.writeHead(404); res.end("Not found: " + urlPath); return; }
+      res.writeHead(200, headers);
+      res.end(req.method === "HEAD" ? undefined : data);
+    });
   });
 });
 
